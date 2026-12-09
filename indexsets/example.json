@@ -1,0 +1,6 @@
+{
+  "name": "example",
+  "indexes": [
+    [["city", 1], ["status", 1]]
+  ]
+}

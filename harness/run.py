@@ -1,6 +1,8 @@
 import json
 import math
+import random
 import time
+from datetime import datetime
 
 from pymongo import MongoClient
 
@@ -123,6 +125,97 @@ print("p95:", round(p95, 2), "ms")
 print("p99:", round(p99, 2), "ms")
 print("Fastest:", round(min(times), 2), "ms")
 print("Slowest:", round(max(times), 2), "ms")
+
+
+# ---------------- writes ----------------
+
+# how many of each write to do
+writes_each = 30
+
+# test bookings get guest numbers from here up, real guests only go up to 940,000
+test_guest_start = 10_000_000
+
+# the generator's fixed "today", used when a guest checks out
+today = datetime(2026, 12, 4)
+
+# same seed = same bookings picked every time, so every test is the same
+picker = random.Random(2102)
+
+unique_key = [("hotelNo", 1), ("guestNo", 1), ("dateFrom", 1)]
+
+
+# a few numbers that tell us if the data is the same as before
+def data_check():
+    return {
+        "total": bookings.count_documents({}),
+        "cancelled": bookings.count_documents({"status": "cancelled"}),
+        "confirmed": bookings.count_documents({"status": "confirmed"}),
+        "still staying": bookings.count_documents({"dateTo": None}),
+    }
+
+
+# pick the bookings we're going to change
+confirmed = list(bookings.find({"status": "confirmed"}).sort(unique_key))
+staying = list(bookings.find({"dateTo": None}).sort(unique_key))
+
+to_add = picker.sample(confirmed, writes_each)
+to_cancel = picker.sample(confirmed, writes_each)
+to_check_out = picker.sample(staying, writes_each)
+
+# remembe things looked before we touch anything
+before = data_check()
+
+# W1: add a new booking, copied from a real one but with a test guest
+add_times = []
+for i, booking in enumerate(to_add):
+    new_booking = dict(booking)
+    del new_booking["_id"]
+    new_booking["guestNo"] = test_guest_start + i
+    new_booking["guestName"] = "Test Guest"
+
+    start = time.perf_counter()
+    bookings.insert_one(new_booking)
+    end = time.perf_counter()
+    add_times.append((end - start) * 1000)
+
+# W2: cancel a confirmed booking
+cancel_times = []
+for booking in to_cancel:
+    start = time.perf_counter()
+    bookings.update_one({"_id": booking["_id"]}, {"$set": {"status": "cancelled"}})
+    end = time.perf_counter()
+    cancel_times.append((end - start) * 1000)
+
+# W3: a guest who is still staying checks out today
+check_out_times = []
+for booking in to_check_out:
+    nights = max(1, (today - booking["dateFrom"]).days)
+    changes = {"dateTo": today, "status": "completed", "totalPrice": booking["price"] * nights}
+
+    start = time.perf_counter()
+    bookings.update_one({"_id": booking["_id"]}, {"$set": changes})
+    end = time.perf_counter()
+    check_out_times.append((end - start) * 1000)
+
+print()
+for name, write_times in [("W1 add", add_times), ("W2 cancel", cancel_times), ("W3 check out", check_out_times)]:
+    print(name, "- average:", round(sum(write_times) / len(write_times), 2), "ms,",
+          "p95:", round(percentile(write_times, 95), 2), "ms,",
+          "p99:", round(percentile(write_times, 99), 2), "ms")
+
+# undo everything: delete the test bookings and put the changed ones back how they were
+bookings.delete_many({"guestNo": {"$gte": test_guest_start}})
+for booking in to_cancel + to_check_out:
+    bookings.replace_one({"_id": booking["_id"]}, booking)
+
+after = data_check()
+print()
+print("Before writes:", before)
+print("After undo:   ", after)
+if before != after:
+    print("Data is not the same as before, something went wrong with the undo!")
+    exit()
+print("Data is back to how it was.")
 
 # tidy up so the collection is back to just the two fixed indexes
 drop_our_indexes()

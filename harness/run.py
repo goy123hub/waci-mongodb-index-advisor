@@ -1,6 +1,10 @@
+import argparse
+import csv
 import json
 import math
+import os
 import random
+import statistics
 import time
 from datetime import datetime
 
@@ -10,8 +14,39 @@ from pymongo import MongoClient
 client = MongoClient("mongodb://localhost:27017")
 db = client["hotelbench"]
 
-collection_name = "bookings_100k"
-index_file = "indexsets/example.json"
+# the three sizes and which collection each one means
+sizes_to_collections = {
+    "100k": "bookings_100k",
+    "500k": "bookings_500k",
+    "1000k": "bookings_1000k",
+}
+
+# how many searches and how many of each write one run does, for each workload
+# placeholder numbers until member A sends the real mixes
+workloads = {
+    "read-heavy": {"searches": 270, "writes_each": 10},
+    "mixed": {"searches": 150, "writes_each": 50},
+    "write-heavy": {"searches": 30, "writes_each": 90},
+}
+
+# read what the person typed after "python harness/run.py"
+parser = argparse.ArgumentParser(description="Test one set of indexes on the hotel bookings.")
+parser.add_argument("--size", required=True, choices=list(sizes_to_collections))
+parser.add_argument("--workload", required=True, choices=list(workloads))
+parser.add_argument("--indexes", required=True, help="json file with the indexes to test")
+parser.add_argument("--advisor-time", type=float, default=None,
+                    help="seconds the advisor took to pick the indexes")
+parser.add_argument("--runs", type=int, default=3, help="runs that count, after 1 warm-up")
+args = parser.parse_args()
+
+collection_name = sizes_to_collections[args.size]
+index_file = args.indexes
+
+# 1 warm-up that will not count, then this many runs that do
+timed_runs = args.runs
+
+# where the results go, one new row per test
+results_file = "results/summary.csv"
 
 # these two always stay, we never drop them
 fixed_indexes = ["_id_", "uniq_hotel_guest_dateFrom"]
@@ -80,26 +115,13 @@ for fields in index_set["indexes"]:
 
 # show how long each one took and how much space it uses
 sizes = get_index_sizes()
+total_index_mb = 0
 for name in build_times:
     megabytes = sizes[name] / 1_000_000
+    total_index_mb += megabytes
     print("Built", name, "in", round(build_times[name], 2), "s, size", round(megabytes, 2), "MB")
 
 print("Indexes now:", list(bookings.index_information()))
-
-#the search we want to time, and how many times to run it
-search = {"city": "London", "status": "confirmed"}
-repeats = 100
-
-# every time we measure goes in here
-times = []
-
-for i in range(repeats):
-    start = time.perf_counter() #start the stopwatch
-    results = list(bookings.find(search)) #do the query
-    end = time.perf_counter() #end the stopwatch
-
-    milliseconds = (end - start) * 1000 #calculate time taken and convert to ms
-    times.append(milliseconds)
 
 
 # sort the times from fastest to slowest and pick the one at that percent
@@ -110,27 +132,14 @@ def percentile(values, percent):
     return ordered[position]
 
 
-# average of all runs, plus how slow the slowest 5% and 1% were
-average = sum(times) / len(times)
-p95 = percentile(times, 95)
-p99 = percentile(times, 99)
+# ---------------- what one run does ----------------
 
-#print all results
-print()
-print("Search:", search)
-print("Bookings found:", len(results))
-print("Repeated:", repeats, "times")
-print("Average:", round(average, 2), "ms")
-print("p95:", round(p95, 2), "ms")
-print("p99:", round(p99, 2), "ms")
-print("Fastest:", round(min(times), 2), "ms")
-print("Slowest:", round(max(times), 2), "ms")
-
-
-# ---------------- writes ----------------
+#the search we want to time, and how many times to run it
+search = {"city": "London", "status": "confirmed"}
+repeats = workloads[args.workload]["searches"]
 
 # how many of each write to do
-writes_each = 30
+writes_each = workloads[args.workload]["writes_each"]
 
 # test bookings get guest numbers from here up, real guests only go up to 940,000
 test_guest_start = 10_000_000
@@ -154,7 +163,7 @@ def data_check():
     }
 
 
-# pick the bookings we're going to change
+# pick the bookings we're going to change, once, so every run changes the same ones
 confirmed = list(bookings.find({"status": "confirmed"}).sort(unique_key))
 staying = list(bookings.find({"dateTo": None}).sort(unique_key))
 
@@ -165,57 +174,129 @@ to_check_out = picker.sample(staying, writes_each)
 # remembe things looked before we touch anything
 before = data_check()
 
-# W1: add a new booking, copied from a real one but with a test guest
-add_times = []
-for i, booking in enumerate(to_add):
-    new_booking = dict(booking)
-    del new_booking["_id"]
-    new_booking["guestNo"] = test_guest_start + i
-    new_booking["guestName"] = "Test Guest"
 
-    start = time.perf_counter()
-    bookings.insert_one(new_booking)
-    end = time.perf_counter()
-    add_times.append((end - start) * 1000)
+# does all the searches and writes once, times each one, then undoes the writes
+def one_run():
+    run_start = time.perf_counter()
 
-# W2: cancel a confirmed booking
-cancel_times = []
-for booking in to_cancel:
-    start = time.perf_counter()
-    bookings.update_one({"_id": booking["_id"]}, {"$set": {"status": "cancelled"}})
-    end = time.perf_counter()
-    cancel_times.append((end - start) * 1000)
+    # every time we measure goes in here
+    times = []
+    for i in range(repeats):
+        start = time.perf_counter() #start the stopwatch
+        results = list(bookings.find(search)) #do the query
+        end = time.perf_counter() #end the stopwatch
 
-# W3: a guest who is still staying checks out today
-check_out_times = []
-for booking in to_check_out:
-    nights = max(1, (today - booking["dateFrom"]).days)
-    changes = {"dateTo": today, "status": "completed", "totalPrice": booking["price"] * nights}
+        milliseconds = (end - start) * 1000 #calculate time taken and convert to ms
+        times.append(milliseconds)
 
-    start = time.perf_counter()
-    bookings.update_one({"_id": booking["_id"]}, {"$set": changes})
-    end = time.perf_counter()
-    check_out_times.append((end - start) * 1000)
+    # W1: add a new booking, copied from a real one but with a test guest
+    add_times = []
+    for i, booking in enumerate(to_add):
+        new_booking = dict(booking)
+        del new_booking["_id"]
+        new_booking["guestNo"] = test_guest_start + i
+        new_booking["guestName"] = "Test Guest"
+
+        start = time.perf_counter()
+        bookings.insert_one(new_booking)
+        end = time.perf_counter()
+        add_times.append((end - start) * 1000)
+
+    # W2: cancel a confirmed booking
+    cancel_times = []
+    for booking in to_cancel:
+        start = time.perf_counter()
+        bookings.update_one({"_id": booking["_id"]}, {"$set": {"status": "cancelled"}})
+        end = time.perf_counter()
+        cancel_times.append((end - start) * 1000)
+
+    # W3: a guest who is still staying checks out today
+    check_out_times = []
+    for booking in to_check_out:
+        nights = max(1, (today - booking["dateFrom"]).days)
+        changes = {"dateTo": today, "status": "completed", "totalPrice": booking["price"] * nights}
+
+        start = time.perf_counter()
+        bookings.update_one({"_id": booking["_id"]}, {"$set": changes})
+        end = time.perf_counter()
+        check_out_times.append((end - start) * 1000)
+
+    run_seconds = time.perf_counter() - run_start
+
+    # undo everything: delete the test bookings and put the changed ones back how they were
+    bookings.delete_many({"guestNo": {"$gte": test_guest_start}})
+    for booking in to_cancel + to_check_out:
+        bookings.replace_one({"_id": booking["_id"]}, booking)
+
+    if data_check() != before:
+        print("Data is not the same as before, something went wrong with the undo!")
+        exit()
+
+    # how many things we did per second in this run
+    operations = repeats + 3 * writes_each
+    throughput = operations / run_seconds
+
+    # the numbers we keep from this run
+    numbers = {"throughput (ops/s)": throughput}
+    for name, op_times in [("search", times), ("W1 add", add_times),
+                           ("W2 cancel", cancel_times), ("W3 check out", check_out_times)]:
+        numbers[name + " avg (ms)"] = sum(op_times) / len(op_times)
+        numbers[name + " p95 (ms)"] = percentile(op_times, 95)
+        numbers[name + " p99 (ms)"] = percentile(op_times, 99)
+    return numbers
+
+
+# ---------------- warm-up, then the runs that count ----------------
+
+# the first run just wakes everything up (loads data into memory), we throw it away
+print()
+print("Warm-up run...")
+one_run()
+
+all_runs = []
+for run in range(1, timed_runs + 1):
+    print("Run", run, "of", timed_runs, "...")
+    all_runs.append(one_run())
+
+print("Data is back to how it was after every run.")
+
+
+# ---------------- average of the 3 runs, and save it ----------------
+
+# one row for the results file: what we tested, then mean and std of every number
+row = {
+    "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+    "collection": collection_name,
+    "workload": args.workload,
+    "index set": index_set["name"],
+    "advisor time (s)": args.advisor_time if args.advisor_time is not None else "",
+    "number of indexes": len(build_times),
+    "build time (s)": round(sum(build_times.values()), 3),
+    "index size (MB)": round(total_index_mb, 3),
+}
+
+#print all results
+print()
+print("Results over", timed_runs, "runs (mean ± std):")
+for key in all_runs[0]:
+    values = [numbers[key] for numbers in all_runs]
+    mean = statistics.mean(values)
+    std = statistics.stdev(values)
+    print(" ", key, ":", round(mean, 2), "±", round(std, 2))
+    row[key + " mean"] = round(mean, 3)
+    row[key + " std"] = round(std, 3)
+
+# add the row to the csv, and write the column names first if the file is new
+os.makedirs("results", exist_ok=True)
+file_is_new = not os.path.exists(results_file)
+with open(results_file, "a", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=list(row))
+    if file_is_new:
+        writer.writeheader()
+    writer.writerow(row)
 
 print()
-for name, write_times in [("W1 add", add_times), ("W2 cancel", cancel_times), ("W3 check out", check_out_times)]:
-    print(name, "- average:", round(sum(write_times) / len(write_times), 2), "ms,",
-          "p95:", round(percentile(write_times, 95), 2), "ms,",
-          "p99:", round(percentile(write_times, 99), 2), "ms")
-
-# undo everything: delete the test bookings and put the changed ones back how they were
-bookings.delete_many({"guestNo": {"$gte": test_guest_start}})
-for booking in to_cancel + to_check_out:
-    bookings.replace_one({"_id": booking["_id"]}, booking)
-
-after = data_check()
-print()
-print("Before writes:", before)
-print("After undo:   ", after)
-if before != after:
-    print("Data is not the same as before, something went wrong with the undo!")
-    exit()
-print("Data is back to how it was.")
+print("Saved to", results_file)
 
 # tidy up so the collection is back to just the two fixed indexes
 drop_our_indexes()

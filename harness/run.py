@@ -21,12 +21,13 @@ sizes_to_collections = {
     "1000k": "bookings_1000k",
 }
 
-# how many searches and how many of each write one run does, for each workload
+# how many of each search and how many of each write one run does, for each workload
+# 3 searches and 3 writes, so every workload is 300 things in total
 # placeholder numbers until member A sends the real mixes
 workloads = {
-    "read-heavy": {"searches": 270, "writes_each": 10},
-    "mixed": {"searches": 150, "writes_each": 50},
-    "write-heavy": {"searches": 30, "writes_each": 90},
+    "read-heavy": {"searches_each": 90, "writes_each": 10},
+    "mixed": {"searches_each": 50, "writes_each": 50},
+    "write-heavy": {"searches_each": 10, "writes_each": 90},
 }
 
 # read what the person typed after "python harness/run.py"
@@ -134,9 +135,36 @@ def percentile(values, percent):
 
 # ---------------- what one run does ----------------
 
-#the search we want to time, and how many times to run it
-search = {"city": "London", "status": "confirmed"}
-repeats = workloads[args.workload]["searches"]
+#the searches we want to time, and how many times to run each one
+# placeholders until member A sends the real Q1-Q8, just swap them in here
+searches = {
+    "S1 city confirmed": {"city": "London", "status": "confirmed"},
+    "S2 one guest": {"guestNo": 58400},
+    "S3 5-star week": {"stars": 5, "dateFrom": {"$gte": datetime(2026, 7, 1), "$lt": datetime(2026, 7, 8)}},
+}
+repeats = workloads[args.workload]["searches_each"]
+
+
+# ask mongodb how it did each search: how many bookings it looked at,
+# how many it gave back, and which index it used
+# this doesn't change between runs, so we only do it once
+print()
+print("How much work each search does:")
+search_work = {}
+for search_name, search in searches.items():
+    report = bookings.find(search).explain()
+    looked_at = report["executionStats"]["totalDocsExamined"]
+    returned = report["executionStats"]["nReturned"]
+
+    plan = str(report["queryPlanner"]["winningPlan"])
+    used = [name for name in bookings.index_information() if "'" + name + "'" in plan]
+    if used:
+        index_used = " + ".join(used)
+    else:
+        index_used = "none, read every booking"
+
+    search_work[search_name] = {"looked at": looked_at, "returned": returned, "index used": index_used}
+    print(" ", search_name, "- looked at", looked_at, "returned", returned, "- index:", index_used)
 
 # how many of each write to do
 writes_each = workloads[args.workload]["writes_each"]
@@ -179,15 +207,18 @@ before = data_check()
 def one_run():
     run_start = time.perf_counter()
 
-    # every time we measure goes in here
-    times = []
-    for i in range(repeats):
-        start = time.perf_counter() #start the stopwatch
-        results = list(bookings.find(search)) #do the query
-        end = time.perf_counter() #end the stopwatch
+    # every time we measure goes in here, one list per search
+    search_times = {}
+    for search_name, search in searches.items():
+        times = []
+        for i in range(repeats):
+            start = time.perf_counter() #start the stopwatch
+            results = list(bookings.find(search)) #do the query
+            end = time.perf_counter() #end the stopwatch
 
-        milliseconds = (end - start) * 1000 #calculate time taken and convert to ms
-        times.append(milliseconds)
+            milliseconds = (end - start) * 1000 #calculate time taken and convert to ms
+            times.append(milliseconds)
+        search_times[search_name] = times
 
     # W1: add a new booking, copied from a real one but with a test guest
     add_times = []
@@ -233,13 +264,15 @@ def one_run():
         exit()
 
     # how many things we did per second in this run
-    operations = repeats + 3 * writes_each
+    operations = len(searches) * repeats + 3 * writes_each
     throughput = operations / run_seconds
 
     # the numbers we keep from this run
     numbers = {"throughput (ops/s)": throughput}
-    for name, op_times in [("search", times), ("W1 add", add_times),
-                           ("W2 cancel", cancel_times), ("W3 check out", check_out_times)]:
+    everything = list(search_times.items()) + [("W1 add", add_times),
+                                               ("W2 cancel", cancel_times),
+                                               ("W3 check out", check_out_times)]
+    for name, op_times in everything:
         numbers[name + " avg (ms)"] = sum(op_times) / len(op_times)
         numbers[name + " p95 (ms)"] = percentile(op_times, 95)
         numbers[name + " p99 (ms)"] = percentile(op_times, 99)
@@ -274,6 +307,12 @@ row = {
     "build time (s)": round(sum(build_times.values()), 3),
     "index size (MB)": round(total_index_mb, 3),
 }
+
+# how much work each search did, from the explain part
+for search_name, work in search_work.items():
+    row[search_name + " looked at"] = work["looked at"]
+    row[search_name + " returned"] = work["returned"]
+    row[search_name + " index used"] = work["index used"]
 
 #print all results
 print()

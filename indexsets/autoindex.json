@@ -1,0 +1,8 @@
+{
+  "name": "autoindex",
+  "indexes": [
+    [["city", 1], ["status", 1]],
+    [["stars", 1], ["dateFrom", 1]],
+    [["guestNo", 1]]
+  ]
+}

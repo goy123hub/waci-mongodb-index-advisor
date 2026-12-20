@@ -1,0 +1,5 @@
+{
+  "name": "S2 one guest",
+  "collection": "bookings",
+  "query": {"guestNo": 58400}
+}

@@ -1,0 +1,10 @@
+{
+  "name": "naive",
+  "indexes": [
+    [["city", 1]],
+    [["status", 1]],
+    [["guestNo", 1]],
+    [["stars", 1]],
+    [["dateFrom", 1]]
+  ]
+}

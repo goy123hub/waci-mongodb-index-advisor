@@ -1,0 +1,8 @@
+{
+  "name": "mindexer",
+  "indexes": [
+    [["guestNo", 1]],
+    [["stars", 1], ["dateFrom", 1]],
+    [["city", 1], ["status", 1]]
+  ]
+}

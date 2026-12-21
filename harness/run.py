@@ -21,13 +21,27 @@ sizes_to_collections = {
     "1000k": "bookings_1000k",
 }
 
-# how many of each search and how many of each write one run does, for each workload
-# 3 searches and 3 writes, so every workload is 300 things in total
-# placeholder numbers until member A sends the real mixes
 workloads = {
-    "read-heavy": {"searches_each": 90, "writes_each": 10},
-    "mixed": {"searches_each": 50, "writes_each": 50},
-    "write-heavy": {"searches_each": 10, "writes_each": 90},
+    "read-heavy": 0.95,
+    "mixed": 0.50,
+    "write-heavy": 0.20,
+}
+
+search_shares = {
+    "Q1 my bookings": 20,
+    "Q2 arrivals next week": 10,
+    "Q3 cancelled in a month": 5,
+    "Q4 4-star+ under 150": 15,
+    "Q5 checked in now": 15,
+    "Q6 revenue per city": 2,
+    "Q7 cheapest family rooms": 28,
+    "Q8 booked recently": 5,
+}
+
+write_shares = {
+    "W1 add": 60,
+    "W2 cancel": 25,
+    "W3 check out": 15,
 }
 
 # read what the person typed after "python harness/run.py"
@@ -38,6 +52,7 @@ parser.add_argument("--indexes", required=True, help="json file with the indexes
 parser.add_argument("--advisor-time", type=float, default=None,
                     help="seconds the advisor took to pick the indexes")
 parser.add_argument("--runs", type=int, default=3, help="runs that count, after 1 warm-up")
+parser.add_argument("--ops", type=int, default=2000, help="searches + writes in one run (max 4000 at 100k)")
 args = parser.parse_args()
 
 collection_name = sizes_to_collections[args.size]
@@ -219,7 +234,6 @@ searches = {
     "Q7 cheapest family rooms": q7_cheapest_family_rooms,
     "Q8 booked recently": q8_booked_recently,
 }
-repeats = workloads[args.workload]["searches_each"]
 
 
 def run_search(search):
@@ -248,12 +262,6 @@ def explain_search(search):
     return cursor.explain()
 
 
-query_picker = random.Random(2102)
-planned_searches = {}
-for search_name, make_search in searches.items():
-    planned_searches[search_name] = [make_search(query_picker) for i in range(repeats)]
-
-
 # ask mongodb how it did each search: how many bookings it looked at,
 # how many it gave back, and which index it used
 # this doesn't change between runs, so we only do it once
@@ -275,19 +283,93 @@ for search_name, make_search in searches.items():
     search_work[search_name] = {"looked at": looked_at, "returned": returned, "index used": index_used}
     print(" ", search_name, "- looked at", looked_at, "returned", returned, "- index:", index_used)
 
-# how many of each write to do
-writes_each = workloads[args.workload]["writes_each"]
-
 # test bookings get guest numbers from here up, real guests only go up to 940,000
 test_guest_start = 10_000_000
 
 # the generator's fixed "today", used when a guest checks out
 today = datetime(2026, 12, 4)
-
-# same seed = same bookings picked every time, so every test is the same
-picker = random.Random(2102)
+last_day = datetime(2026, 12, 31)
 
 unique_key = [("hotelNo", 1), ("guestNo", 1), ("dateFrom", 1)]
+
+night_bands = [(1, 1, 20), (2, 2, 30), (3, 3, 20), (4, 7, 25), (8, 14, 5)]
+guests_per_room = {"S": (1, 1), "D": (1, 2), "T": (1, 2), "F": (2, 4), "X": (1, 4)}
+
+rooms_in_hotel = {}
+for row in bookings.aggregate([{"$group": {
+        "_id": {"hotelNo": "$hotelNo", "roomNo": "$roomNo"},
+        "hotelName": {"$first": "$hotelName"}, "city": {"$first": "$city"},
+        "stars": {"$first": "$stars"}, "roomType": {"$first": "$roomType"},
+        "price": {"$first": "$price"}}}]):
+    rooms_in_hotel.setdefault(row["_id"]["hotelNo"], []).append(row)
+for hotel in rooms_in_hotel:
+    rooms_in_hotel[hotel].sort(key=lambda room: room["_id"]["roomNo"])
+
+
+def key_of(booking):
+    return {"hotelNo": booking["hotelNo"], "guestNo": booking["guestNo"], "dateFrom": booking["dateFrom"]}
+
+
+def make_new_booking(rng, guest_no):
+    room = rng.choice(rooms_in_hotel[pick_hotel(rng)])
+    low, high, share = rng.choices(night_bands, [band[2] for band in night_bands])[0]
+    nights = rng.randint(low, high)
+    date_from = today + timedelta(days=rng.randint(1, (last_day - today).days))
+    fewest, most = guests_per_room[room["roomType"]]
+    return {
+        "hotelNo": room["_id"]["hotelNo"], "roomNo": room["_id"]["roomNo"], "guestNo": guest_no,
+        "dateFrom": date_from, "dateTo": date_from + timedelta(days=nights),
+        "hotelName": room["hotelName"], "city": room["city"], "stars": room["stars"],
+        "roomType": room["roomType"], "price": room["price"], "guestName": "Test Guest",
+        "status": "confirmed", "numGuests": rng.randint(fewest, most),
+        "totalPrice": room["price"] * nights, "bookingDate": today,
+    }
+
+
+def check_out_changes(booking):
+    changes = {"status": "completed"}
+    if booking["dateTo"] is None:
+        nights = max(1, (today - booking["dateFrom"]).days)
+        changes["dateTo"] = today
+        changes["totalPrice"] = booking["price"] * nights
+    return changes
+
+
+plan_picker = random.Random(2102)
+cancel_pool = plan_picker.sample(list(bookings.find({"status": "confirmed"}).sort(unique_key)),
+                                 bookings.count_documents({"status": "confirmed"}))
+check_out_pool = plan_picker.sample(list(bookings.find({"status": "checked-in"}).sort(unique_key)),
+                                    bookings.count_documents({"status": "checked-in"}))
+
+plan = []
+changed_bookings = []
+next_guest = test_guest_start
+read_share = workloads[args.workload]
+
+for i in range(args.ops):
+    if plan_picker.random() < read_share:
+        name = plan_picker.choices(list(search_shares), list(search_shares.values()))[0]
+        plan.append((name, searches[name](plan_picker)))
+    else:
+        name = plan_picker.choices(list(write_shares), list(write_shares.values()))[0]
+        if name == "W1 add":
+            plan.append((name, make_new_booking(plan_picker, next_guest)))
+            next_guest += 1
+        else:
+            pool = cancel_pool if name == "W2 cancel" else check_out_pool
+            if not pool:
+                print("Not enough bookings left for", name, "- run again with a smaller --ops")
+                exit()
+            booking = pool.pop()
+            changed_bookings.append(booking)
+            if name == "W2 cancel":
+                changes = {"status": "cancelled"}
+            else:
+                changes = check_out_changes(booking)
+            plan.append((name, {"filter": key_of(booking), "changes": changes}))
+
+print()
+print("Plan:", len(plan), "operations,", round(100 * read_share), "% searches")
 
 
 # a few numbers that tell us if the data is the same as before
@@ -296,95 +378,65 @@ def data_check():
         "total": bookings.count_documents({}),
         "cancelled": bookings.count_documents({"status": "cancelled"}),
         "confirmed": bookings.count_documents({"status": "confirmed"}),
+        "checked-in": bookings.count_documents({"status": "checked-in"}),
         "still staying": bookings.count_documents({"dateTo": None}),
     }
 
-
-# pick the bookings we're going to change, once, so every run changes the same ones
-confirmed = list(bookings.find({"status": "confirmed"}).sort(unique_key))
-staying = list(bookings.find({"dateTo": None}).sort(unique_key))
-
-to_add = picker.sample(confirmed, writes_each)
-to_cancel = picker.sample(confirmed, writes_each)
-to_check_out = picker.sample(staying, writes_each)
 
 # remembe things looked before we touch anything
 before = data_check()
 
 
+def summary_numbers(op_times):
+    if not op_times:
+        return None, None, None
+    return sum(op_times) / len(op_times), percentile(op_times, 95), percentile(op_times, 99)
+
+
 # does all the searches and writes once, times each one, then undoes the writes
 def one_run():
+    times = {name: [] for name in list(search_shares) + list(write_shares)}
     run_start = time.perf_counter()
 
-    # every time we measure goes in here, one list per search
-    search_times = {}
-    for search_name, planned in planned_searches.items():
-        times = []
-        for search in planned:
-            start = time.perf_counter() #start the stopwatch
-            results = run_search(search) #do the query
-            end = time.perf_counter() #end the stopwatch
+    for name, details in plan:
+        if name == "W1 add":
+            details = dict(details)
 
-            milliseconds = (end - start) * 1000 #calculate time taken and convert to ms
-            times.append(milliseconds)
-        search_times[search_name] = times
+        start = time.perf_counter() #start the stopwatch
+        if name in searches:
+            run_search(details) #do the query
+        elif name == "W1 add":
+            bookings.insert_one(details)
+        else:
+            bookings.update_one(details["filter"], {"$set": details["changes"]})
+        end = time.perf_counter() #end the stopwatch
 
-    # W1: add a new booking, copied from a real one but with a test guest
-    add_times = []
-    for i, booking in enumerate(to_add):
-        new_booking = dict(booking)
-        del new_booking["_id"]
-        new_booking["guestNo"] = test_guest_start + i
-        new_booking["guestName"] = "Test Guest"
-
-        start = time.perf_counter()
-        bookings.insert_one(new_booking)
-        end = time.perf_counter()
-        add_times.append((end - start) * 1000)
-
-    # W2: cancel a confirmed booking
-    cancel_times = []
-    for booking in to_cancel:
-        start = time.perf_counter()
-        bookings.update_one({"_id": booking["_id"]}, {"$set": {"status": "cancelled"}})
-        end = time.perf_counter()
-        cancel_times.append((end - start) * 1000)
-
-    # W3: a guest who is still staying checks out today
-    check_out_times = []
-    for booking in to_check_out:
-        nights = max(1, (today - booking["dateFrom"]).days)
-        changes = {"dateTo": today, "status": "completed", "totalPrice": booking["price"] * nights}
-
-        start = time.perf_counter()
-        bookings.update_one({"_id": booking["_id"]}, {"$set": changes})
-        end = time.perf_counter()
-        check_out_times.append((end - start) * 1000)
+        milliseconds = (end - start) * 1000 #calculate time taken and convert to ms
+        times[name].append(milliseconds)
 
     run_seconds = time.perf_counter() - run_start
 
     # undo everything: delete the test bookings and put the changed ones back how they were
     bookings.delete_many({"guestNo": {"$gte": test_guest_start}})
-    for booking in to_cancel + to_check_out:
+    for booking in changed_bookings:
         bookings.replace_one({"_id": booking["_id"]}, booking)
 
     if data_check() != before:
         print("Data is not the same as before, something went wrong with the undo!")
         exit()
 
-    # how many things we did per second in this run
-    operations = len(searches) * repeats + 3 * writes_each
-    throughput = operations / run_seconds
-
-    # the numbers we keep from this run
-    numbers = {"throughput (ops/s)": throughput}
-    everything = list(search_times.items()) + [("W1 add", add_times),
-                                               ("W2 cancel", cancel_times),
-                                               ("W3 check out", check_out_times)]
-    for name, op_times in everything:
-        numbers[name + " avg (ms)"] = sum(op_times) / len(op_times)
-        numbers[name + " p95 (ms)"] = percentile(op_times, 95)
-        numbers[name + " p99 (ms)"] = percentile(op_times, 99)
+    numbers = {"throughput (ops/s)": len(plan) / run_seconds}
+    groups = {
+        "all searches": [t for name in search_shares for t in times[name]],
+        "all writes": [t for name in write_shares for t in times[name]],
+    }
+    groups.update(times)
+    for name, op_times in groups.items():
+        average, p95, p99 = summary_numbers(op_times)
+        numbers[name + " count"] = len(op_times)
+        numbers[name + " avg (ms)"] = average
+        numbers[name + " p95 (ms)"] = p95
+        numbers[name + " p99 (ms)"] = p99
     return numbers
 
 
@@ -412,6 +464,7 @@ row = {
     "workload": args.workload,
     "index set": index_set["name"],
     "advisor time (s)": args.advisor_time if args.advisor_time is not None else "",
+    "operations per run": len(plan),
     "number of indexes": len(build_times),
     "build time (s)": round(sum(build_times.values()), 3),
     "index size (MB)": round(total_index_mb, 3),
@@ -428,6 +481,10 @@ print()
 print("Results over", timed_runs, "runs (mean ± std):")
 for key in all_runs[0]:
     values = [numbers[key] for numbers in all_runs]
+    if None in values:
+        row[key + " mean"] = ""
+        row[key + " std"] = ""
+        continue
     mean = statistics.mean(values)
     std = statistics.stdev(values) if len(values) > 1 else 0
     print(" ", key, ":", round(mean, 2), "±", round(std, 2))

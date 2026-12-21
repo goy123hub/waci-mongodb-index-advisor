@@ -1,10 +1,16 @@
 {
   "name": "naive",
   "indexes": [
-    [["city", 1]],
-    [["status", 1]],
     [["guestNo", 1]],
+    [["dateFrom", 1]],
+    [["hotelNo", 1]],
+    [["status", 1]],
+    [["city", 1]],
     [["stars", 1]],
-    [["dateFrom", 1]]
+    [["price", 1]],
+    [["roomNo", 1]],
+    [["roomType", 1]],
+    [["numGuests", 1]],
+    [["bookingDate", 1]]
   ]
 }

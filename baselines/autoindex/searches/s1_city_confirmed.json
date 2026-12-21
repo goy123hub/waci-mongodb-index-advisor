@@ -1,5 +1,0 @@
-{
-  "name": "S1 city confirmed",
-  "collection": "bookings",
-  "query": {"city": "London", "status": "confirmed"}
-}

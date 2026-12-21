@@ -1,0 +1,6 @@
+{
+  "name": "Q1 my bookings",
+  "collection": "bookings",
+  "query": {"guestNo": 58400},
+  "sort": {"dateFrom": -1}
+}

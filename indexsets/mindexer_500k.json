@@ -1,0 +1,18 @@
+{
+  "name": "mindexer_500k",
+  "advisor_time_s": 35.0,
+  "indexes": [
+    [["numGuests", 1], ["price", 1], ["city", 1]],
+    [["status", 1], ["dateFrom", 1], ["hotelNo", 1]],
+    [["guestNo", 1]],
+    [["city", 1], ["price", 1], ["stars", 1]],
+    [["bookingDate", 1]],
+    [["numGuests", 1], ["city", 1], ["roomType", 1]],
+    [["status", 1], ["hotelNo", 1], ["dateFrom", 1]],
+    [["city", 1], ["stars", 1], ["price", 1]],
+    [["city", 1], ["status", 1], ["dateFrom", 1]],
+    [["hotelNo", 1], ["roomNo", 1], ["status", 1]],
+    [["hotelNo", 1], ["dateFrom", 1], ["status", 1]],
+    [["city", 1], ["stars", 1]]
+  ]
+}

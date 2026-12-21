@@ -1,5 +1,0 @@
-{
-  "name": "S3 5-star week",
-  "collection": "bookings",
-  "query": {"stars": 5, "dateFrom": {"$gte": {"$date": "2026-07-01T00:00:00Z"}, "$lt": {"$date": "2026-07-08T00:00:00Z"}}}
-}

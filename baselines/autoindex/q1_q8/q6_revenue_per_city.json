@@ -1,0 +1,10 @@
+{
+  "aggregate": "bookings",
+  "collection": "bookings",
+  "pipeline": [
+    {"$match": {"status": {"$in": ["completed", "checked-in"]},
+                "dateFrom": {"$gte": {"$date": "2026-01-01T00:00:00Z"}, "$lt": {"$date": "2027-01-01T00:00:00Z"}}}},
+    {"$group": {"_id": "$city", "revenue": {"$sum": "$totalPrice"}}}
+  ],
+  "cursor": {}
+}

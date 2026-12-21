@@ -1,0 +1,7 @@
+{
+  "name": "Q2 arrivals next week",
+  "collection": "bookings",
+  "query": {"hotelNo": 42, "status": "confirmed",
+            "dateFrom": {"$gt": {"$date": "2026-12-04T00:00:00Z"}, "$lte": {"$date": "2026-12-11T00:00:00Z"}}},
+  "sort": {"dateFrom": 1}
+}

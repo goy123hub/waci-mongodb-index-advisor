@@ -1,0 +1,5 @@
+{
+  "name": "Q4 4-star+ under 150",
+  "collection": "bookings",
+  "query": {"city": "Edinburgh", "stars": {"$gte": 4}, "price": {"$lt": 150}}
+}

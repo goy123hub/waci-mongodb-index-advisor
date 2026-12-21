@@ -1,0 +1,7 @@
+{
+  "name": "Q7 cheapest family rooms",
+  "collection": "bookings",
+  "query": {"city": "Manchester", "roomType": "F", "numGuests": 4},
+  "sort": {"price": 1},
+  "limit": 20
+}

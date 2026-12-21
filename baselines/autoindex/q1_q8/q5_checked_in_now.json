@@ -1,0 +1,6 @@
+{
+  "name": "Q5 checked in now",
+  "collection": "bookings",
+  "query": {"hotelNo": 42, "status": "checked-in"},
+  "sort": {"roomNo": 1}
+}

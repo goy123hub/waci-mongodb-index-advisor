@@ -1,0 +1,6 @@
+{
+  "name": "Q8 booked recently",
+  "collection": "bookings",
+  "query": {"bookingDate": {"$gte": {"$date": "2026-12-02T00:00:00Z"}, "$lte": {"$date": "2026-12-04T00:00:00Z"}}},
+  "sort": {"bookingDate": -1}
+}

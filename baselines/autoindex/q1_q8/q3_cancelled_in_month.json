@@ -1,0 +1,6 @@
+{
+  "name": "Q3 cancelled in a month",
+  "collection": "bookings",
+  "query": {"city": "London", "status": "cancelled",
+            "dateFrom": {"$gte": {"$date": "2026-11-01T00:00:00Z"}, "$lt": {"$date": "2026-12-01T00:00:00Z"}}}
+}

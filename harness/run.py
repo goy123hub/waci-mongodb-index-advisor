@@ -6,7 +6,7 @@ import os
 import random
 import statistics
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from pymongo import MongoClient
 
@@ -135,14 +135,123 @@ def percentile(values, percent):
 
 # ---------------- what one run does ----------------
 
-#the searches we want to time, and how many times to run each one
-# placeholders until member A sends the real Q1-Q8, just swap them in here
+cities = [
+    "London", "Edinburgh", "Manchester", "Liverpool", "Glasgow",
+    "Birmingham", "Cambridge", "Oxford", "Bristol", "Brighton",
+    "York", "Bath", "Cardiff", "Inverness", "Leeds",
+    "Newcastle upon Tyne", "Nottingham", "Crawley", "Canterbury", "Aberdeen",
+]
+city_weights = [1 / (rank ** 0.99) for rank in range(1, len(cities) + 1)]
+
+hotels_in_city = {}
+for row in bookings.aggregate([{"$group": {"_id": {"city": "$city", "hotelNo": "$hotelNo"}}}]):
+    hotels_in_city.setdefault(row["_id"]["city"], []).append(row["_id"]["hotelNo"])
+for city in hotels_in_city:
+    hotels_in_city[city].sort()
+
+highest_guest = bookings.find_one(sort=[("guestNo", -1)])["guestNo"]
+
+
+def pick_city(rng):
+    return rng.choices(cities, city_weights)[0]
+
+
+def pick_hotel(rng):
+    return rng.choice(hotels_in_city[pick_city(rng)])
+
+
+def q1_my_bookings(rng):
+    return {"filter": {"guestNo": rng.randint(1, highest_guest)},
+            "sort": [("dateFrom", -1)]}
+
+
+def q2_arrivals_next_week(rng):
+    return {"filter": {"hotelNo": pick_hotel(rng), "status": "confirmed",
+                       "dateFrom": {"$gt": datetime(2026, 12, 4), "$lte": datetime(2026, 12, 11)}},
+            "sort": [("dateFrom", 1)]}
+
+
+def q3_cancelled_in_month(rng):
+    month = rng.randrange(36)
+    start = datetime(2024 + month // 12, month % 12 + 1, 1)
+    month += 1
+    end = datetime(2024 + month // 12, month % 12 + 1, 1)
+    return {"filter": {"city": pick_city(rng), "status": "cancelled",
+                       "dateFrom": {"$gte": start, "$lt": end}}}
+
+
+def q4_good_hotels_under_150(rng):
+    return {"filter": {"city": pick_city(rng), "stars": {"$gte": 4}, "price": {"$lt": 150}}}
+
+
+def q5_checked_in_now(rng):
+    return {"filter": {"hotelNo": pick_hotel(rng), "status": "checked-in"},
+            "sort": [("roomNo", 1)]}
+
+
+def q6_revenue_per_city(rng):
+    return {"pipeline": [
+        {"$match": {"status": {"$in": ["completed", "checked-in"]},
+                    "dateFrom": {"$gte": datetime(2026, 1, 1), "$lt": datetime(2027, 1, 1)}}},
+        {"$group": {"_id": "$city", "revenue": {"$sum": "$totalPrice"}}},
+    ]}
+
+
+def q7_cheapest_family_rooms(rng):
+    return {"filter": {"city": pick_city(rng), "roomType": "F", "numGuests": 4},
+            "sort": [("price", 1)], "limit": 20}
+
+
+def q8_booked_recently(rng):
+    first_day = datetime(2024, 1, 3)
+    day = first_day + timedelta(days=rng.randint(0, (datetime(2026, 12, 4) - first_day).days))
+    return {"filter": {"bookingDate": {"$gte": day - timedelta(days=2), "$lte": day}},
+            "sort": [("bookingDate", -1)]}
+
+
 searches = {
-    "S1 city confirmed": {"city": "London", "status": "confirmed"},
-    "S2 one guest": {"guestNo": 58400},
-    "S3 5-star week": {"stars": 5, "dateFrom": {"$gte": datetime(2026, 7, 1), "$lt": datetime(2026, 7, 8)}},
+    "Q1 my bookings": q1_my_bookings,
+    "Q2 arrivals next week": q2_arrivals_next_week,
+    "Q3 cancelled in a month": q3_cancelled_in_month,
+    "Q4 4-star+ under 150": q4_good_hotels_under_150,
+    "Q5 checked in now": q5_checked_in_now,
+    "Q6 revenue per city": q6_revenue_per_city,
+    "Q7 cheapest family rooms": q7_cheapest_family_rooms,
+    "Q8 booked recently": q8_booked_recently,
 }
 repeats = workloads[args.workload]["searches_each"]
+
+
+def run_search(search):
+    if "pipeline" in search:
+        return list(bookings.aggregate(search["pipeline"]))
+    cursor = bookings.find(search["filter"])
+    if "sort" in search:
+        cursor = cursor.sort(search["sort"])
+    if "limit" in search:
+        cursor = cursor.limit(search["limit"])
+    return list(cursor)
+
+
+def explain_search(search):
+    if "pipeline" in search:
+        report = db.command("explain", {"aggregate": collection_name, "pipeline": search["pipeline"], "cursor": {}},
+                            verbosity="executionStats")
+        if "stages" in report:
+            report = report["stages"][0]["$cursor"]
+        return report
+    cursor = bookings.find(search["filter"])
+    if "sort" in search:
+        cursor = cursor.sort(search["sort"])
+    if "limit" in search:
+        cursor = cursor.limit(search["limit"])
+    return cursor.explain()
+
+
+query_picker = random.Random(2102)
+planned_searches = {}
+for search_name, make_search in searches.items():
+    planned_searches[search_name] = [make_search(query_picker) for i in range(repeats)]
 
 
 # ask mongodb how it did each search: how many bookings it looked at,
@@ -151,8 +260,8 @@ repeats = workloads[args.workload]["searches_each"]
 print()
 print("How much work each search does:")
 search_work = {}
-for search_name, search in searches.items():
-    report = bookings.find(search).explain()
+for search_name, make_search in searches.items():
+    report = explain_search(make_search(random.Random(2102)))
     looked_at = report["executionStats"]["totalDocsExamined"]
     returned = report["executionStats"]["nReturned"]
 
@@ -209,11 +318,11 @@ def one_run():
 
     # every time we measure goes in here, one list per search
     search_times = {}
-    for search_name, search in searches.items():
+    for search_name, planned in planned_searches.items():
         times = []
-        for i in range(repeats):
+        for search in planned:
             start = time.perf_counter() #start the stopwatch
-            results = list(bookings.find(search)) #do the query
+            results = run_search(search) #do the query
             end = time.perf_counter() #end the stopwatch
 
             milliseconds = (end - start) * 1000 #calculate time taken and convert to ms
@@ -320,7 +429,7 @@ print("Results over", timed_runs, "runs (mean ± std):")
 for key in all_runs[0]:
     values = [numbers[key] for numbers in all_runs]
     mean = statistics.mean(values)
-    std = statistics.stdev(values)
+    std = statistics.stdev(values) if len(values) > 1 else 0
     print(" ", key, ":", round(mean, 2), "±", round(std, 2))
     row[key + " mean"] = round(mean, 3)
     row[key + " std"] = round(std, 3)

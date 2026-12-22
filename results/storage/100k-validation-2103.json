@@ -1,0 +1,75 @@
+{
+  "mongodb": "8.0.12",
+  "collection": "bookings_100k",
+  "dataset_seed": 2102,
+  "sample_seed": 2104,
+  "training_seed": 2103,
+  "candidates": [
+    {
+      "queries": [
+        "Q1"
+      ],
+      "actual_bytes": 1941504,
+      "error_bytes": 188416,
+      "error_percent": 9.70464135021097
+    },
+    {
+      "queries": [
+        "Q2"
+      ],
+      "actual_bytes": 1269760,
+      "error_bytes": 286720,
+      "error_percent": 22.580645161290324
+    },
+    {
+      "queries": [
+        "Q3"
+      ],
+      "actual_bytes": 1220608,
+      "error_bytes": 172032,
+      "error_percent": 14.093959731543624
+    },
+    {
+      "queries": [
+        "Q4"
+      ],
+      "actual_bytes": 843776,
+      "error_bytes": 180224,
+      "error_percent": 21.359223300970875
+    },
+    {
+      "queries": [
+        "Q5"
+      ],
+      "actual_bytes": 831488,
+      "error_bytes": 274432,
+      "error_percent": 33.004926108374384
+    },
+    {
+      "queries": [
+        "Q6"
+      ],
+      "actual_bytes": 1146880,
+      "error_bytes": 245760,
+      "error_percent": 21.428571428571427
+    },
+    {
+      "queries": [
+        "Q7"
+      ],
+      "actual_bytes": 1028096,
+      "error_bytes": 241664,
+      "error_percent": 23.50597609561753
+    },
+    {
+      "queries": [
+        "Q8"
+      ],
+      "actual_bytes": 1134592,
+      "error_bytes": 217088,
+      "error_percent": 19.133574007220215
+    }
+  ],
+  "total_actual_bytes": 9416704,
+  "total_error_percent": 19.18225315354502
+}

@@ -1,0 +1,266 @@
+{
+  "collection": "bookings_100k",
+  "mix": "read-heavy",
+  "training_seed": 2103,
+  "dataset_seed": 2102,
+  "candidates": [
+    {
+      "keys": [
+        [
+          "guestNo",
+          1
+        ],
+        [
+          "dateFrom",
+          -1
+        ]
+      ],
+      "queries": [
+        "Q1"
+      ]
+    },
+    {
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "queries": [
+        "Q2"
+      ]
+    },
+    {
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "queries": [
+        "Q3"
+      ]
+    },
+    {
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "stars",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      "queries": [
+        "Q4"
+      ]
+    },
+    {
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "roomNo",
+          1
+        ]
+      ],
+      "queries": [
+        "Q5"
+      ]
+    },
+    {
+      "keys": [
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "queries": [
+        "Q6"
+      ]
+    },
+    {
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "roomType",
+          1
+        ],
+        [
+          "numGuests",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      "queries": [
+        "Q7"
+      ]
+    },
+    {
+      "keys": [
+        [
+          "bookingDate",
+          -1
+        ]
+      ],
+      "queries": [
+        "Q8"
+      ]
+    }
+  ],
+  "q4": {
+    "matching_share": {
+      "stars": 0.1344253793836789,
+      "price": 0.790086303610732
+    },
+    "counts_by_city": {
+      "Aberdeen": {
+        "total": 1444,
+        "stars": 211,
+        "price": 1156
+      },
+      "Bath": {
+        "total": 2313,
+        "stars": 390,
+        "price": 1750
+      },
+      "Birmingham": {
+        "total": 4636,
+        "stars": 808,
+        "price": 3619
+      },
+      "Brighton": {
+        "total": 2850,
+        "stars": 414,
+        "price": 2240
+      },
+      "Bristol": {
+        "total": 3103,
+        "stars": 194,
+        "price": 2565
+      },
+      "Cambridge": {
+        "total": 4075,
+        "stars": 195,
+        "price": 3350
+      },
+      "Canterbury": {
+        "total": 1545,
+        "stars": 232,
+        "price": 1266
+      },
+      "Cardiff": {
+        "total": 2150,
+        "stars": 393,
+        "price": 1708
+      },
+      "Crawley": {
+        "total": 1576,
+        "stars": 194,
+        "price": 1267
+      },
+      "Edinburgh": {
+        "total": 13758,
+        "stars": 1364,
+        "price": 11238
+      },
+      "Glasgow": {
+        "total": 5604,
+        "stars": 560,
+        "price": 4384
+      },
+      "Inverness": {
+        "total": 2093,
+        "stars": 422,
+        "price": 1638
+      },
+      "Leeds": {
+        "total": 1876,
+        "stars": 213,
+        "price": 1502
+      },
+      "Liverpool": {
+        "total": 6846,
+        "stars": 1611,
+        "price": 4840
+      },
+      "London": {
+        "total": 27413,
+        "stars": 3512,
+        "price": 21634
+      },
+      "Manchester": {
+        "total": 9289,
+        "stars": 1542,
+        "price": 7203
+      },
+      "Newcastle upon Tyne": {
+        "total": 1713,
+        "stars": 206,
+        "price": 1323
+      },
+      "Nottingham": {
+        "total": 1608,
+        "stars": 209,
+        "price": 1327
+      },
+      "Oxford": {
+        "total": 3571,
+        "stars": 361,
+        "price": 2988
+      },
+      "York": {
+        "total": 2537,
+        "stars": 400,
+        "price": 2024
+      }
+    }
+  },
+  "verification": {
+    "mongodb": "8.0.12",
+    "checked_mixes": [
+      "read-heavy",
+      "mixed",
+      "write-heavy"
+    ],
+    "same_keys_as_query_order": true,
+    "indexes_built_on_temporary_copy": 8
+  }
+}

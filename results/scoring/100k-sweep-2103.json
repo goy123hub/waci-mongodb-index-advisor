@@ -1,0 +1,1155 @@
+{
+  "collection": "bookings_100k",
+  "training_seed": 2103,
+  "sample_seed": 2104,
+  "dataset_seed": 2102,
+  "chosen_lambda": 5,
+  "comparisons": [
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 0,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 1,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 2,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 3,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 4,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 5,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 6,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 7,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 8,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "full_scan",
+      "lambda": 10,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 0,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 1,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 2,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 3,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 4,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 5,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 6,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 7,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 8,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "read-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 10,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 0,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 1,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 2,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 3,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 4,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 5,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 6,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 7,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 8,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "full_scan",
+      "lambda": 10,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q4"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 0,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 1,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 2,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 3,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 4,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 5,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 6,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 7,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 8,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "mixed",
+      "baseline": "fixed_indexes",
+      "lambda": 10,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q4"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 0,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 1,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 2,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q5"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 3,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 4,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 5,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 6,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q4"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 7,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q4"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 8,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 3399680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "full_scan",
+      "lambda": 10,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 3399680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 0,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q5"
+        ]
+      ],
+      "estimated_selected_bytes": 5529600
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 1,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 2,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 3,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 4,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 5,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q4"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 6,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q4"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 7,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ],
+        [
+          "Q4"
+        ]
+      ],
+      "estimated_selected_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 8,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 3399680
+    },
+    {
+      "mix": "write-heavy",
+      "baseline": "fixed_indexes",
+      "lambda": 10,
+      "budget_bytes": 5639744,
+      "selected": [
+        [
+          "Q7"
+        ],
+        [
+          "Q1"
+        ]
+      ],
+      "estimated_selected_bytes": 3399680
+    }
+  ]
+}

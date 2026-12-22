@@ -1,0 +1,205 @@
+{
+  "collection": "bookings_100k",
+  "training_seed": 2103,
+  "dataset_seed": 2102,
+  "sample_seed": 2104,
+  "comparison": "offline recommendations",
+  "rows": [
+    {
+      "mix": "read-heavy",
+      "method": "WACI",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q5",
+        "Q1"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "method": "WACI-no-frequency",
+      "queries_in_rank_order": [
+        "Q4",
+        "Q5",
+        "Q7",
+        "Q8"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": false,
+      "estimated_bytes": 4751360
+    },
+    {
+      "mix": "read-heavy",
+      "method": "WACI-no-esr",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q5",
+        "Q1"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 5529600
+    },
+    {
+      "mix": "read-heavy",
+      "method": "WACI-no-budget",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q5",
+        "Q1",
+        "Q2",
+        "Q8",
+        "Q3",
+        "Q6"
+      ],
+      "index_count": 8,
+      "same_indexes_as_full": false,
+      "estimated_bytes": 11223040
+    },
+    {
+      "mix": "read-heavy",
+      "method": "WACI-no-write-penalty",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q5",
+        "Q1"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "method": "WACI",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q1",
+        "Q5"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "method": "WACI-no-frequency",
+      "queries_in_rank_order": [
+        "Q4",
+        "Q5",
+        "Q7",
+        "Q8"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": false,
+      "estimated_bytes": 4751360
+    },
+    {
+      "mix": "mixed",
+      "method": "WACI-no-esr",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q1",
+        "Q5"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "method": "WACI-no-budget",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q1",
+        "Q5"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 5529600
+    },
+    {
+      "mix": "mixed",
+      "method": "WACI-no-write-penalty",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q5",
+        "Q1"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 5529600
+    },
+    {
+      "mix": "write-heavy",
+      "method": "WACI",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q1"
+      ],
+      "index_count": 3,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "method": "WACI-no-frequency",
+      "queries_in_rank_order": [
+        "Q4",
+        "Q5",
+        "Q7",
+        "Q8"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": false,
+      "estimated_bytes": 4751360
+    },
+    {
+      "mix": "write-heavy",
+      "method": "WACI-no-esr",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q1"
+      ],
+      "index_count": 3,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "method": "WACI-no-budget",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q1"
+      ],
+      "index_count": 3,
+      "same_indexes_as_full": true,
+      "estimated_bytes": 4423680
+    },
+    {
+      "mix": "write-heavy",
+      "method": "WACI-no-write-penalty",
+      "queries_in_rank_order": [
+        "Q7",
+        "Q4",
+        "Q5",
+        "Q1"
+      ],
+      "index_count": 4,
+      "same_indexes_as_full": false,
+      "estimated_bytes": 5529600
+    }
+  ]
+}

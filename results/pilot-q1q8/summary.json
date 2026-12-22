@@ -1,0 +1,85 @@
+{
+  "scope": "Local integration pilot only",
+  "harness_base": "53419ec",
+  "plan_sha256": "72c8a74c417a7ead6061abe77f2ae6771fe80d8eb73d22fe30c201fdb9fa4204",
+  "counts": {
+    "Q1": 799,
+    "Q2": 395,
+    "Q3": 190,
+    "Q4": 544,
+    "Q5": 547,
+    "Q6": 82,
+    "Q7": 1068,
+    "Q8": 169,
+    "W1": 115,
+    "W2": 61,
+    "W3": 30
+  },
+  "runs": [
+    {
+      "method": "WACI",
+      "mix": "read-heavy",
+      "size": "100k",
+      "repeat": 1,
+      "seed": 2102,
+      "mean_latency_ms": 3.0659629550000127,
+      "throughput_ops_s": 326.10475603710853,
+      "extra_index_bytes": 4644864,
+      "build_seconds": 0.46807845900000006,
+      "advisor_seconds_from_file": 67.90759087600001,
+      "raw_file": "100k-read-heavy-1-WACI.json"
+    },
+    {
+      "method": "no_index",
+      "mix": "read-heavy",
+      "size": "100k",
+      "repeat": 1,
+      "seed": 2102,
+      "mean_latency_ms": 15.779639904499996,
+      "throughput_ops_s": 63.3689480205787,
+      "extra_index_bytes": 0,
+      "build_seconds": 0,
+      "advisor_seconds_from_file": null,
+      "raw_file": "100k-read-heavy-1-no_index.json"
+    },
+    {
+      "method": "naive",
+      "mix": "read-heavy",
+      "size": "100k",
+      "repeat": 1,
+      "seed": 2102,
+      "mean_latency_ms": 4.597000623750025,
+      "throughput_ops_s": 217.4993896292879,
+      "extra_index_bytes": 7262208,
+      "build_seconds": 0.9347098740000002,
+      "advisor_seconds_from_file": null,
+      "raw_file": "100k-read-heavy-1-naive.json"
+    },
+    {
+      "method": "mindexer",
+      "mix": "read-heavy",
+      "size": "100k",
+      "repeat": 1,
+      "seed": 2102,
+      "mean_latency_ms": 1.0338638932499995,
+      "throughput_ops_s": 966.7458363592749,
+      "extra_index_bytes": 13946880,
+      "build_seconds": 1.3401491650000004,
+      "advisor_seconds_from_file": 62.0,
+      "raw_file": "100k-read-heavy-1-mindexer.json"
+    },
+    {
+      "method": "autoindex",
+      "mix": "read-heavy",
+      "size": "100k",
+      "repeat": 1,
+      "seed": 2102,
+      "mean_latency_ms": 0.9872623694999957,
+      "throughput_ops_s": 1012.3701508735236,
+      "extra_index_bytes": 10547200,
+      "build_seconds": 1.005956876,
+      "advisor_seconds_from_file": 0.11,
+      "raw_file": "100k-read-heavy-1-autoindex.json"
+    }
+  ]
+}

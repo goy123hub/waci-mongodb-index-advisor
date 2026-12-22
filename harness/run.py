@@ -1,5 +1,6 @@
 import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -13,7 +14,7 @@ from pymongo import MongoClient
 import queries
 
 # connect to mongodb on my laptop and open the hotelbench database
-client = MongoClient("mongodb://localhost:27017")
+client = MongoClient(os.environ.get("HOTELBENCH_URI", "mongodb://localhost:27017"))
 db = client["hotelbench"]
 
 # the three sizes and which collection each one means
@@ -44,7 +45,14 @@ parser.add_argument("--advisor-time", type=float, default=None,
                     help="seconds the advisor took to pick the indexes")
 parser.add_argument("--runs", type=int, default=3, help="runs that count, after 1 warm-up")
 parser.add_argument("--ops", type=int, default=2000, help="searches + writes in one run (max 4000 at 100k)")
+parser.add_argument("--raw-file", help="One fresh pass, with warm-up handled by the experiment runner")
+parser.add_argument("--seed", type=int, default=2102)
+parser.add_argument("--repeat", type=int, default=1)
 args = parser.parse_args()
+if not 1 <= args.ops <= 4000:
+    parser.error("Use 1 to 4000 operations")
+if args.raw_file and (args.runs != 1 or args.repeat < 1):
+    parser.error("Raw output requires --runs 1 and a positive repeat number")
 
 collection_name = sizes_to_collections[args.size]
 index_file = args.indexes
@@ -67,6 +75,13 @@ if collection_name not in db.list_collection_names():
     exit()
 
 bookings = db[collection_name]
+if args.raw_file:
+    if db.command("profile", -1)["was"] != 0:
+        raise SystemExit("Turn off profiling before benchmarking")
+    if bookings.count_documents({}) != int(args.size[:-1]) * 1000:
+        raise SystemExit("Expected a fresh dataset")
+    if set(bookings.index_information()) != set(fixed_indexes):
+        raise SystemExit("Expected only the permanent indexes")
 
 #quick look at what we're working with
 print("Collection:", collection_name)
@@ -234,7 +249,7 @@ def check_out_changes(booking):
     return changes
 
 
-plan_picker = random.Random(2102)
+plan_picker = random.Random(args.seed)
 cancel_pool = plan_picker.sample(list(bookings.find({"status": "confirmed"}).sort(unique_key)),
                                  bookings.count_documents({"status": "confirmed"}))
 check_out_pool = plan_picker.sample(list(bookings.find({"status": "checked-in"}).sort(unique_key)),
@@ -336,10 +351,39 @@ def one_run():
         numbers[name + " avg (ms)"] = average
         numbers[name + " p95 (ms)"] = p95
         numbers[name + " p99 (ms)"] = p99
+    if args.raw_file:
+        # Reconstruct execution order outside the stopwatch.
+        positions = {name: iter(values) for name, values in times.items()}
+        latencies = [next(positions[name]) for name, _ in plan]
+        return numbers, latencies, run_seconds
     return numbers
 
 
 # ---------------- warm-up, then the runs that count ----------------
+
+# Isolated experiment mode. Each invocation gets a freshly generated dataset.
+if args.raw_file:
+    if db.command("profile", -1)["was"] != 0:
+        raise SystemExit("Profiler active before timed pass")
+    encoded = json.dumps(plan, default=str, sort_keys=True).encode()
+    numbers, latencies, seconds = one_run()
+    if db.command("profile", -1)["was"] != 0:
+        raise SystemExit("Profiler active after timed pass")
+    raw = {
+        "method": index_set["name"], "mix": args.workload, "size": args.size,
+        "repeat": args.repeat, "seed": args.seed, "operations": len(plan),
+        "plan_sha256": hashlib.sha256(encoded).hexdigest(),
+        "operation_ids": [name.split()[0] for name, _ in plan],
+        "latency_ms": latencies, "mean_latency_ms": statistics.mean(latencies),
+        "elapsed_seconds": seconds, "metrics": numbers, "indexes": index_set["indexes"],
+        "index_bytes": {name: sizes[name] for name in build_times},
+        "build_seconds": build_times, "advisor_seconds": args.advisor_time,
+        "explain_examples": search_work, "profiler": "off",
+    }
+    drop_our_indexes()
+    with open(args.raw_file, "x") as output:
+        json.dump(raw, output, allow_nan=False)
+    raise SystemExit(0)
 
 # the first run just wakes everything up (loads data into memory), we throw it away
 print()

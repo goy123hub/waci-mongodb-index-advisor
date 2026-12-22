@@ -1,0 +1,178 @@
+{
+  "mongodb": "8.0.12",
+  "collection": "bookings_100k",
+  "dataset_seed": 2102,
+  "sample_seed": 2104,
+  "training_seed": 2103,
+  "documents": 100000,
+  "sample_documents": 10000,
+  "scale_factor": 10,
+  "data_bytes": 28198721,
+  "candidates": [
+    {
+      "queries": [
+        "Q1"
+      ],
+      "keys": [
+        [
+          "guestNo",
+          1
+        ],
+        [
+          "dateFrom",
+          -1
+        ]
+      ],
+      "sample_bytes": 212992,
+      "estimated_bytes": 2129920,
+      "estimated_mb": 2.12992
+    },
+    {
+      "queries": [
+        "Q2"
+      ],
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "sample_bytes": 155648,
+      "estimated_bytes": 1556480,
+      "estimated_mb": 1.55648
+    },
+    {
+      "queries": [
+        "Q3"
+      ],
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "sample_bytes": 139264,
+      "estimated_bytes": 1392640,
+      "estimated_mb": 1.39264
+    },
+    {
+      "queries": [
+        "Q4"
+      ],
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "stars",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      "sample_bytes": 102400,
+      "estimated_bytes": 1024000,
+      "estimated_mb": 1.024
+    },
+    {
+      "queries": [
+        "Q5"
+      ],
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "roomNo",
+          1
+        ]
+      ],
+      "sample_bytes": 110592,
+      "estimated_bytes": 1105920,
+      "estimated_mb": 1.10592
+    },
+    {
+      "queries": [
+        "Q6"
+      ],
+      "keys": [
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "sample_bytes": 139264,
+      "estimated_bytes": 1392640,
+      "estimated_mb": 1.39264
+    },
+    {
+      "queries": [
+        "Q7"
+      ],
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "roomType",
+          1
+        ],
+        [
+          "numGuests",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      "sample_bytes": 126976,
+      "estimated_bytes": 1269760,
+      "estimated_mb": 1.26976
+    },
+    {
+      "queries": [
+        "Q8"
+      ],
+      "keys": [
+        [
+          "bookingDate",
+          -1
+        ]
+      ],
+      "sample_bytes": 135168,
+      "estimated_bytes": 1351680,
+      "estimated_mb": 1.35168
+    }
+  ],
+  "total_estimated_bytes": 11223040
+}

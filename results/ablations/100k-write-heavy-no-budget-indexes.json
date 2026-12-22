@@ -1,0 +1,47 @@
+{
+  "name": "WACI-no-budget",
+  "indexes": [
+    [
+      [
+        "city",
+        1
+      ],
+      [
+        "roomType",
+        1
+      ],
+      [
+        "numGuests",
+        1
+      ],
+      [
+        "price",
+        1
+      ]
+    ],
+    [
+      [
+        "city",
+        1
+      ],
+      [
+        "stars",
+        1
+      ],
+      [
+        "price",
+        1
+      ]
+    ],
+    [
+      [
+        "guestNo",
+        1
+      ],
+      [
+        "dateFrom",
+        -1
+      ]
+    ]
+  ]
+}

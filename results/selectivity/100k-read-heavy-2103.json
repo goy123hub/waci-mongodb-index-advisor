@@ -1,0 +1,191 @@
+{
+  "collection": "bookings_100k",
+  "mix": "read-heavy",
+  "dataset_seed": 2102,
+  "training_seed": 2103,
+  "sample_seed": 2104,
+  "sample_size": 10000,
+  "queries": {
+    "Q1": {
+      "reads": 760,
+      "distinct_filters": 756,
+      "zero_match_reads": 686,
+      "sample_matches_including_repeats": 74,
+      "selectivity": 0.000009736842105263157,
+      "mean_sample_docs_examined_fixed_indexes": 10000,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 0.9736842105263157,
+      "keys": [
+        [
+          "guestNo",
+          1
+        ],
+        [
+          "dateFrom",
+          -1
+        ]
+      ]
+    },
+    "Q2": {
+      "reads": 380,
+      "distinct_filters": 265,
+      "zero_match_reads": 329,
+      "sample_matches_including_repeats": 52,
+      "selectivity": 0.00001368421052631579,
+      "mean_sample_docs_examined_fixed_indexes": 0.15263157894736842,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 1.368421052631579,
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ]
+    },
+    "Q3": {
+      "reads": 190,
+      "distinct_filters": 156,
+      "zero_match_reads": 34,
+      "sample_matches_including_repeats": 626,
+      "selectivity": 0.00032947368421052634,
+      "mean_sample_docs_examined_fixed_indexes": 10000,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 32.94736842105264,
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ]
+    },
+    "Q4": {
+      "reads": 570,
+      "distinct_filters": 20,
+      "zero_match_reads": 0,
+      "sample_matches_including_repeats": 29358,
+      "selectivity": 0.0051505263157894735,
+      "mean_sample_docs_examined_fixed_indexes": 10000,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 515.0526315789474,
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "stars",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ]
+    },
+    "Q5": {
+      "reads": 570,
+      "distinct_filters": 341,
+      "zero_match_reads": 520,
+      "sample_matches_including_repeats": 55,
+      "selectivity": 0.000009649122807017545,
+      "mean_sample_docs_examined_fixed_indexes": 19.94561403508772,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 0.9649122807017545,
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "roomNo",
+          1
+        ]
+      ]
+    },
+    "Q6": {
+      "reads": 76,
+      "distinct_filters": 1,
+      "zero_match_reads": 0,
+      "sample_matches_including_repeats": 204972,
+      "selectivity": 0.2697,
+      "mean_sample_docs_examined_fixed_indexes": 10000,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 26970,
+      "keys": [
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ]
+    },
+    "Q7": {
+      "reads": 1064,
+      "distinct_filters": 20,
+      "zero_match_reads": 0,
+      "sample_matches_including_repeats": 62236,
+      "selectivity": 0.005849248120300752,
+      "mean_sample_docs_examined_fixed_indexes": 10000,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 584.9248120300751,
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "roomType",
+          1
+        ],
+        [
+          "numGuests",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ]
+    },
+    "Q8": {
+      "reads": 190,
+      "distinct_filters": 175,
+      "zero_match_reads": 0,
+      "sample_matches_including_repeats": 5103,
+      "selectivity": 0.0026857894736842104,
+      "mean_sample_docs_examined_fixed_indexes": 10000,
+      "estimated_docs_full_scan": 100000,
+      "estimated_docs_with_index": 268.57894736842104,
+      "keys": [
+        [
+          "bookingDate",
+          -1
+        ]
+      ]
+    }
+  },
+  "mongodb": "8.0.12"
+}

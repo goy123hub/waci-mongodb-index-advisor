@@ -1,0 +1,258 @@
+{
+  "collection": "bookings_100k",
+  "mix": "mixed",
+  "dataset_seed": 2102,
+  "training_seed": 2103,
+  "sample_seed": 2104,
+  "operations": 4000,
+  "documents": 100000,
+  "reads": 2000,
+  "writes": {
+    "W1": 1200,
+    "W2": 500,
+    "W3": 300
+  },
+  "baseline": "fixed_indexes",
+  "lambda": 5,
+  "budget_percent": 20,
+  "data_bytes": 28198721,
+  "budget_bytes": 5639744,
+  "estimated_selected_bytes": 4423680,
+  "ranked": [
+    {
+      "queries": [
+        "Q7"
+      ],
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "roomType",
+          1
+        ],
+        [
+          "numGuests",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      "estimated_bytes": 1269760,
+      "benefit": 27840.085000000003,
+      "affected_writes": 1200,
+      "write_penalty": 6000,
+      "score": 17200.16774823589,
+      "decision": "selected"
+    },
+    {
+      "queries": [
+        "Q4"
+      ],
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "stars",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      "estimated_bytes": 1024000,
+      "benefit": 14920.869999999999,
+      "affected_writes": 1200,
+      "write_penalty": 6000,
+      "score": 8711.787109374998,
+      "decision": "selected"
+    },
+    {
+      "queries": [
+        "Q1"
+      ],
+      "keys": [
+        [
+          "guestNo",
+          1
+        ],
+        [
+          "dateFrom",
+          -1
+        ]
+      ],
+      "estimated_bytes": 2129920,
+      "benefit": 19999.765,
+      "affected_writes": 1200,
+      "write_penalty": 6000,
+      "score": 6572.906494140625,
+      "decision": "selected"
+    },
+    {
+      "queries": [
+        "Q8"
+      ],
+      "keys": [
+        [
+          "bookingDate",
+          -1
+        ]
+      ],
+      "estimated_bytes": 1351680,
+      "benefit": 4986.47,
+      "affected_writes": 1200,
+      "write_penalty": 6000,
+      "score": -749.8298413825755,
+      "decision": "nonpositive"
+    },
+    {
+      "queries": [
+        "Q3"
+      ],
+      "keys": [
+        [
+          "city",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "estimated_bytes": 1392640,
+      "benefit": 4998.525000000001,
+      "affected_writes": 2000,
+      "write_penalty": 10000,
+      "score": -3591.3624482996315,
+      "decision": "nonpositive"
+    },
+    {
+      "queries": [
+        "Q6"
+      ],
+      "keys": [
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "estimated_bytes": 1392640,
+      "benefit": 1460.6000000000001,
+      "affected_writes": 2000,
+      "write_penalty": 10000,
+      "score": -6131.807215073529,
+      "decision": "nonpositive"
+    },
+    {
+      "queries": [
+        "Q2"
+      ],
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "estimated_bytes": 1556480,
+      "benefit": 0.019999999999999997,
+      "affected_writes": 2000,
+      "write_penalty": 10000,
+      "score": -6424.740439967105,
+      "decision": "nonpositive"
+    },
+    {
+      "queries": [
+        "Q5"
+      ],
+      "keys": [
+        [
+          "hotelNo",
+          1
+        ],
+        [
+          "status",
+          1
+        ],
+        [
+          "roomNo",
+          1
+        ]
+      ],
+      "estimated_bytes": 1105920,
+      "benefit": 30.42,
+      "affected_writes": 2000,
+      "write_penalty": 10000,
+      "score": -9014.738859953704,
+      "decision": "nonpositive"
+    }
+  ],
+  "index_set": {
+    "name": "WACI",
+    "indexes": [
+      [
+        [
+          "city",
+          1
+        ],
+        [
+          "roomType",
+          1
+        ],
+        [
+          "numGuests",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      [
+        [
+          "city",
+          1
+        ],
+        [
+          "stars",
+          1
+        ],
+        [
+          "price",
+          1
+        ]
+      ],
+      [
+        [
+          "guestNo",
+          1
+        ],
+        [
+          "dateFrom",
+          -1
+        ]
+      ]
+    ]
+  }
+}

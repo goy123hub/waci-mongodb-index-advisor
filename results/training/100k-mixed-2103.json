@@ -1,0 +1,174 @@
+{
+  "reads": 2000,
+  "shapes": [
+    {
+      "query": "Q7",
+      "kind": "find",
+      "filter": {
+        "city": [
+          "$eq"
+        ],
+        "roomType": [
+          "$eq"
+        ],
+        "numGuests": [
+          "$eq"
+        ]
+      },
+      "sort": [
+        [
+          "price",
+          1
+        ]
+      ],
+      "count": 560,
+      "frequency": 0.28
+    },
+    {
+      "query": "Q1",
+      "kind": "find",
+      "filter": {
+        "guestNo": [
+          "$eq"
+        ]
+      },
+      "sort": [
+        [
+          "dateFrom",
+          -1
+        ]
+      ],
+      "count": 400,
+      "frequency": 0.2
+    },
+    {
+      "query": "Q5",
+      "kind": "find",
+      "filter": {
+        "hotelNo": [
+          "$eq"
+        ],
+        "status": [
+          "$eq"
+        ]
+      },
+      "sort": [
+        [
+          "roomNo",
+          1
+        ]
+      ],
+      "count": 300,
+      "frequency": 0.15
+    },
+    {
+      "query": "Q4",
+      "kind": "find",
+      "filter": {
+        "city": [
+          "$eq"
+        ],
+        "stars": [
+          "$gte"
+        ],
+        "price": [
+          "$lt"
+        ]
+      },
+      "sort": [],
+      "count": 300,
+      "frequency": 0.15
+    },
+    {
+      "query": "Q2",
+      "kind": "find",
+      "filter": {
+        "hotelNo": [
+          "$eq"
+        ],
+        "status": [
+          "$eq"
+        ],
+        "dateFrom": [
+          "$gt",
+          "$lte"
+        ]
+      },
+      "sort": [
+        [
+          "dateFrom",
+          1
+        ]
+      ],
+      "count": 200,
+      "frequency": 0.1
+    },
+    {
+      "query": "Q3",
+      "kind": "find",
+      "filter": {
+        "city": [
+          "$eq"
+        ],
+        "status": [
+          "$eq"
+        ],
+        "dateFrom": [
+          "$gte",
+          "$lt"
+        ]
+      },
+      "sort": [],
+      "count": 100,
+      "frequency": 0.05
+    },
+    {
+      "query": "Q8",
+      "kind": "find",
+      "filter": {
+        "bookingDate": [
+          "$gte",
+          "$lte"
+        ]
+      },
+      "sort": [
+        [
+          "bookingDate",
+          -1
+        ]
+      ],
+      "count": 100,
+      "frequency": 0.05
+    },
+    {
+      "query": "Q6",
+      "kind": "aggregate",
+      "filter": {
+        "status": [
+          "$in"
+        ],
+        "dateFrom": [
+          "$gte",
+          "$lt"
+        ]
+      },
+      "sort": [],
+      "count": 40,
+      "frequency": 0.02
+    }
+  ],
+  "writes": {
+    "W1": 1200,
+    "W2": 500,
+    "W3": 300
+  },
+  "open_checkouts": 128,
+  "collection": "bookings_100k",
+  "training_seed": 2103,
+  "timed_seed": 2102,
+  "mix": "mixed",
+  "operations": 4000,
+  "dataset_seed": 2102,
+  "test": "isolated training",
+  "mongodb": "8.0.12"
+}

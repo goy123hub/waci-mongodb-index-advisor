@@ -293,9 +293,9 @@ output directory. For example, from the repository root run
 
 Choose 100k, 500k or 1000k and read-heavy, mixed or write-heavy. To repeat
 the local tests, run one command per mix, giving each a separate folder.
-Run final measurements on Member A’s laptop. Do not time competing workloads
-on the same machine. The raw [local reports](../results/advisor) were generated
-on MongoDB 8.0.12 and are pilot evidence only.
+Run one benchmark at a time. The [local advisor reports](../results/advisor)
+were generated on MongoDB 8.0.12. Their exported keys are the WACI inputs
+for the final 100k main comparison. The advisor times were measured separately.
 
 ### What runs where
 
@@ -342,7 +342,7 @@ same generator, seed and date. No existing collection is dropped by this mode.
 
 This offline check can run before Step 6. It reads the 100k reports from
 Steps 1, 3 and 4. It does not apply indexes, time operations or change the
-workload. The proposed timed ablations still need group agreement.
+workload. The group approved the timed ablations described in Step 8.
 
 ```sh
 .venv/bin/python -m unittest discover -q
@@ -426,7 +426,72 @@ room rules. Keep both distinctions in the method notes. Only the earlier pilot u
 placeholder searches to design its baseline indexes. Neither one-repeat
 local pilot provides final method evidence.
 
-### Prepare the group runs
+### Timed ablations on the local 100k dataset
+
+The [local study](../results/local-ablations-100k) has its own controls,
+separate from the final main runs. Reproduce it from the repository root
+with an unused output folder and no other benchmarks running.
+
+```sh
+.venv/bin/python -m waci.timed_ablations /path/to/mongod --output results/local-repeat
+.venv/bin/python -m waci.check_ablations --output results/local-repeat
+```
+
+There are 36 measured ablations (four variants × three mixes × three
+repeats) and nine fresh full-WACI controls. The runner checks the 15 input
+sets against the advisor, rotates method order across repeats and runs one
+method at a time. Each pass uses the same warm-up, fresh reload and timed
+workload procedure as the pilot. Existing complete files are checked before
+resuming. Each mix uses timed seed 2102 for all methods and repeats. Thus the
+repeats measure variation in execution time for a fixed workload.
+
+Each raw JSON contains 4,000 operation timings in execution order. The
+audit requires all 45 files. It checks index keys, the workload fingerprint
+and operation order within each mix, software versions, repeat identifiers,
+profiler status, throughput, counts, means and p95/p99 latencies. The summary
+reports arithmetic means and sample standard deviations across the three
+per-run measurements. Overall latency weights each operation equally. A
+positive percentage change means higher latency than full WACI in that mix.
+Storage is the measured size of extra indexes in decimal MB.
+
+The timed workload uses preselected keys. It measures how those keys affect
+database operations. The advisor itself is outside the timer. For identical
+index sets, treat timing differences as repeat variation, not as evidence
+that an advisor component improved execution. In particular, the original
+field order already matches ESR for these 100k templates.
+
+### Final main experiments at 100k
+
+The revised scope uses Member C’s laptop and 100,000 bookings. Five methods
+× three workload mixes × three repeats give 45 measured passes. The 90 runs
+at 500k and 1M are excluded. These results cannot establish how performance
+changes with dataset size. The two pilots and the ablation controls do not
+count toward the 45 runs.
+
+The batch uses the three WACI exports and four baseline files described
+above. Each mix runs three times in the same method order (WACI, no_index,
+naive, mindexer, autoindex). Requests are identical across all 15 passes
+in each mix. Fixed order leaves possible effects from changes in machine
+load over time. Repeats quantify timing variability for one seeded workload.
+
+To check the plan, reproduce it in a new directory and audit the results, run
+
+```sh
+.venv/bin/python -m waci.batch main --size 100k
+.venv/bin/python -m waci.batch main --size 100k --run /path/to/mongod --output results/new-benchmark
+.venv/bin/python -m waci.check_main --folder results/new-benchmark
+```
+
+The default directory is [results/benchmark](../results/benchmark). Run
+`.venv/bin/python -m waci.check_main` from the repository root to regenerate
+its JSON and CSV summaries. The audit verifies the same conditions as for the
+ablation study, including the expected index keys and the ordered workload
+within each mix. Speedup is the mean latency of no_index divided by the
+method's mean latency for that mix. All methods keep both permanent indexes.
+The p95 summary averages three per-pass 95th percentiles. Each sample SD
+uses the three per-pass values.
+
+### Original three-size plan
 
 Check the matrix without starting MongoDB.
 
@@ -435,24 +500,23 @@ Check the matrix without starting MongoDB.
 .venv/bin/python -m waci.batch ablations
 ```
 
-The main matrix contains 135 jobs. The proposed extra 36 ablations use only
-100k and require group agreement. Use the corresponding full WACI main runs
-as controls. Use Step 6 to generate WACI recommendations and advisor times for
-each size and mix on Member A’s laptop. Do not substitute a 100k set for another size.
+The original matrix contains 135 main jobs. Reproducing the full matrix
+requires Step 6 WACI recommendations for each size and mix. Never substitute
+a 100k set for another size. The 36 approved ablations use only 100k.
 
 The batch runner accepts a directory with one approved JSON file per size,
 mix and method, e.g. `100k-read-heavy-WACI.json`. Each file contains
 `name` and `indexes` in the harness format, with optional `advisor_seconds`
 and `training_seed`. Main method names are WACI, no_index, naive, mindexer
 and autoindex. Use the exact variant names from Step 7 for ablations.
-Check that input directory first, then execute on Member A's laptop only.
+Check the input directory first and use a new output directory for a new study.
 
 ```sh
 .venv/bin/python -m waci.batch main --inputs approved
-.venv/bin/python -m waci.batch main --inputs approved --run /path/to/mongod
+.venv/bin/python -m waci.batch main --inputs approved --run /path/to/mongod --output results/three-sizes
 ```
 
-Use `ablations` in place of `main` after group approval. Outputs are separated
+Use `ablations` in place of `main` for the approved ablation suite. Outputs are separated
 by suite under results/benchmark. Restarting validates saved job identities
 and index sets, skips complete files and checks the plan for each size and mix.
 Keep the software versions and approved inputs fixed throughout a suite.

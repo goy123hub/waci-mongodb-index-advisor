@@ -1,16 +1,18 @@
-"""Plan or run Step 8 on Member A's computer using workload-specific index files."""
+"""Plan or run Step 8 using workload-specific index files."""
 
 import argparse
 import json
 from pathlib import Path
 
-from .experiments import SEED, check_spec, index_path, matrix, run_job, validate
+from .experiments import SEED, SIZES, check_spec, index_path, matrix, run_job, validate
 
 
-def plan(ablations, directory=None):
+def plan(ablations, directory=None, size_filter=None):
     jobs = []
     for job in matrix(ablations):
         size, mix, repeat, method = job
+        if size_filter is not None and size != size_filter:
+            continue
         path = index_path(size, mix, method)
         if directory is not None:
             path = directory / f"{size}-{mix}-{method}.json"
@@ -54,14 +56,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", choices=["main", "ablations"])
     parser.add_argument("--inputs", type=Path, help="Directory of group-approved index files")
-    parser.add_argument("--run", metavar="MONGOD", help="Execute on Member A's laptop")
+    parser.add_argument("--size", choices=SIZES, help="Limit the suite to one dataset size")
+    parser.add_argument("--output", type=Path, default=Path("results/benchmark"),
+                        help="Parent folder for the suite's raw files")
+    parser.add_argument("--run", metavar="MONGOD", help="Execute on the benchmark laptop")
     args = parser.parse_args()
-    jobs = plan(args.suite == "ablations", args.inputs)
+    jobs = plan(args.suite == "ablations", args.inputs, args.size)
+    if not jobs:
+        parser.error("The ablation suite only covers 100k")
     problems = preflight(jobs)
     print(len(jobs), "planned runs,", len(set(path for _, path, _ in jobs)), "index files")
     for problem in problems:
         print(problem)
     if args.run:
-        if args.inputs is None or problems:
-            parser.error("Provide complete --inputs for this suite before execution")
-        execute(args.run, jobs, Path("results") / "benchmark" / args.suite, args.suite)
+        if problems:
+            parser.error("Resolve the missing or invalid inputs before execution")
+        if args.inputs is None and (args.suite, args.size) != ("main", "100k"):
+            parser.error("Provide --inputs or select main --size 100k for repository inputs")
+        execute(args.run, jobs, args.output / args.suite, args.suite)

@@ -1,0 +1,14 @@
+{
+  "name": "index_eab_relaxation_w4",
+  "advisor_time_s": 0.08,
+  "indexes": [
+    [["bookingDate", 1]],
+    [["guestNo", 1], ["dateFrom", 1]],
+    [["hotelNo", 1], ["status", 1], ["dateFrom", 1]],
+    [["stars", 1], ["city", 1], ["price", 1]],
+    [["status", 1], ["city", 1], ["dateFrom", 1]],
+    [["status", 1], ["hotelNo", 1], ["roomNo", 1]],
+    [["numGuests", 1], ["city", 1], ["roomType", 1], ["price", 1]],
+    [["status", 1], ["dateFrom", 1], ["totalPrice", 1], ["city", 1]]
+  ]
+}

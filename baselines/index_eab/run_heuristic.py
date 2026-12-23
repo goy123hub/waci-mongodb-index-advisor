@@ -14,7 +14,7 @@ if os.environ.get("PYTHONHASHSEED") != "2102":
 here = Path(__file__).parent
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--algo", choices=["drop", "auto_admin", "db2advis"], required=True)
+parser.add_argument("--algo", choices=["drop", "auto_admin", "db2advis", "relaxation"], required=True)
 parser.add_argument("--size", choices=["100k", "500k", "1000k"], default="100k")
 parser.add_argument("--pg-db", default="hotelbench")
 parser.add_argument("--max-width", type=int, default=2)
@@ -30,6 +30,7 @@ sys.path.insert(0, args.eab_repo)
 from index_advisor_selector.index_selection.heu_selection.heu_algos.auto_admin_algorithm import AutoAdminAlgorithm
 from index_advisor_selector.index_selection.heu_selection.heu_algos.db2advis_algorithm import DB2AdvisAlgorithm
 from index_advisor_selector.index_selection.heu_selection.heu_algos.drop_algorithm import DropAlgorithm
+from index_advisor_selector.index_selection.heu_selection.heu_algos.relaxation_algorithm import RelaxationAlgorithm
 from index_advisor_selector.index_selection.heu_selection.heu_utils.heu_com import read_row_query
 from index_advisor_selector.index_selection.heu_selection.heu_utils.postgres_dbms import PostgresDatabaseConnector
 from index_advisor_selector.index_selection.heu_selection.heu_utils.workload import Workload, Table, Column
@@ -63,7 +64,8 @@ print("settings:", parameters)
 connector = PostgresDatabaseConnector(None, autocommit=True, host="localhost", port=5432,
                                       db_name=args.pg_db, user=getpass.getuser(), password="")
 connector.drop_hypo_indexes()
-algorithms = {"drop": DropAlgorithm, "auto_admin": AutoAdminAlgorithm, "db2advis": DB2AdvisAlgorithm}
+algorithms = {"drop": DropAlgorithm, "auto_admin": AutoAdminAlgorithm, "db2advis": DB2AdvisAlgorithm,
+              "relaxation": RelaxationAlgorithm}
 advisor = algorithms[args.algo](connector, parameters, False, None, False, None)
 
 start = time.perf_counter()

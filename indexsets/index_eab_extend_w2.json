@@ -1,0 +1,14 @@
+{
+  "name": "index_eab_extend_w2",
+  "advisor_time_s": 0.26,
+  "indexes": [
+    [["city", 1], ["numGuests", 1]],
+    [["roomType", 1], ["guestNo", 1]],
+    [["bookingDate", 1]],
+    [["status", 1], ["dateFrom", 1]],
+    [["stars", 1], ["city", 1]],
+    [["roomType", 1], ["numGuests", 1]],
+    [["city", 1]],
+    [["guestNo", 1]]
+  ]
+}

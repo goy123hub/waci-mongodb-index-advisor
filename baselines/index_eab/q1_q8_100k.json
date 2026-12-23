@@ -1,0 +1,10 @@
+[
+  [1, "select * from bookings_100k where guestno = 58400 order by datefrom desc;", 20],
+  [2, "select * from bookings_100k where hotelno = 42 and status = 'confirmed' and datefrom > '2026-12-04' and datefrom <= '2026-12-11' order by datefrom;", 10],
+  [3, "select * from bookings_100k where city = 'London' and status = 'cancelled' and datefrom >= '2026-11-01' and datefrom < '2026-12-01';", 5],
+  [4, "select * from bookings_100k where city = 'Edinburgh' and stars >= 4 and price < 150;", 15],
+  [5, "select * from bookings_100k where hotelno = 42 and status = 'checked-in' order by roomno;", 15],
+  [6, "select city, sum(totalprice) as revenue from bookings_100k where status in ('completed', 'checked-in') and datefrom >= '2026-01-01' and datefrom < '2027-01-01' group by city;", 2],
+  [7, "select * from bookings_100k where city = 'Manchester' and roomtype = 'F' and numguests = 4 order by price limit 20;", 28],
+  [8, "select * from bookings_100k where bookingdate >= '2026-12-02' and bookingdate <= '2026-12-04' order by bookingdate desc;", 5]
+]

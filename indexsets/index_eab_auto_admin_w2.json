@@ -1,0 +1,15 @@
+{
+  "name": "index_eab_auto_admin_w2",
+  "advisor_time_s": 0.17,
+  "indexes": [
+    [["bookingDate", 1]],
+    [["dateFrom", 1]],
+    [["roomType", 1]],
+    [["city", 1], ["numGuests", 1]],
+    [["city", 1], ["stars", 1]],
+    [["guestNo", 1], ["dateFrom", 1]],
+    [["hotelNo", 1], ["dateFrom", 1]],
+    [["hotelNo", 1], ["status", 1]],
+    [["status", 1], ["dateFrom", 1]]
+  ]
+}

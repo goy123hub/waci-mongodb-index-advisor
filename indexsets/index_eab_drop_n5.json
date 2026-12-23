@@ -1,0 +1,11 @@
+{
+  "name": "index_eab_drop_n5",
+  "advisor_time_s": 0.04,
+  "indexes": [
+    [["bookingDate", 1]],
+    [["city", 1]],
+    [["guestNo", 1]],
+    [["numGuests", 1]],
+    [["roomType", 1]]
+  ]
+}

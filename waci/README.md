@@ -462,11 +462,9 @@ field order already matches ESR for these 100k templates.
 
 ### Final main experiments at 100k
 
-The revised scope uses Member C’s laptop and 100,000 bookings. Five methods
-× three workload mixes × three repeats give 45 measured passes. The 90 runs
-at 500k and 1M are excluded. These results cannot establish how performance
-changes with dataset size. The two pilots and the ablation controls do not
-count toward the 45 runs.
+Member C’s laptop ran all three sizes. At 100k, five methods × three
+workload mixes × three repeats give 45 measured passes. The pilots and
+ablation controls are separate.
 
 The batch uses the three WACI exports and four baseline files described
 above. Each mix runs three times in the same method order (WACI, no_index,
@@ -491,7 +489,27 @@ method's mean latency for that mix. All methods keep both permanent indexes.
 The p95 summary averages three per-pass 95th percentiles. Each sample SD
 uses the three per-pass values.
 
-### Original three-size plan
+### Complete three-size study
+
+From the repository root, run the following to resume a partial batch.
+The runner generates missing advisor directories, checks all nine exports
+and resumes only missing main jobs. Completed files are validated. Repeating
+the command on the completed study uses the saved files. To reproduce the
+measurements from scratch, use a separate working copy without the saved
+advisor and main run directories.
+
+```sh
+.venv/bin/python -m waci.full_study /path/to/mongod
+```
+
+To audit all recommendations and raw runs without starting a database, use
+
+```sh
+.venv/bin/python -m waci.check_advisor
+.venv/bin/python -m waci.check_main --size all
+```
+
+### Optional external inputs
 
 Check the matrix without starting MongoDB.
 
@@ -520,3 +538,24 @@ Use `ablations` in place of `main` for the approved ablation suite. Outputs are 
 by suite under results/benchmark. Restarting validates saved job identities
 and index sets, skips complete files and checks the plan for each size and mix.
 Keep the software versions and approved inputs fixed throughout a suite.
+
+## Step 9 — Figures and tables
+
+The [two-page PDF](../paper/waci/results/results.pdf) includes Figs. 2–5
+and Tables I–VI. Fig. 1 is the design overview. The [asset directory](../paper/waci/results)
+contains uncaptioned vector figures for insertion, captioned tables, 600 dpi
+PNG copies and the editable Matplotlib and Typst sources. All individual
+assets are 3.5 inches wide. Keep figure captions below and table titles above.
+
+After auditing all three sizes, rebuild from the repository root with
+
+```sh
+.venv/bin/python -m pip install -r paper/waci/results/requirements.txt
+.venv/bin/python -m paper.waci.results.build
+```
+
+Fig. 5 uses a logarithmic latency axis to show growth across all three
+sizes. For example, the three WACI read-heavy means are 3.00, 19.87 and
+34.73 ms. Horizontal whiskers show one sample SD. Fig. 4 and Table III
+use the dedicated 100k controls. The other figures and tables use main runs.
+The build rechecks the raw data against the summaries before rendering.

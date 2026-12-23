@@ -1,0 +1,4 @@
+-r ../../../code/requirements.txt
+matplotlib==3.9.4
+typst==0.15.2
+PyMuPDF==1.26.5

@@ -1,0 +1,10 @@
+size,mix,documents,sample_documents,selected_queries,index_count,estimated_mb,actual_mb,budget_mb,advisor_s,build_s,mongodb,index_file
+100k,read-heavy,100000,10000,Q7 Q4 Q5 Q1,4,5.5296,4.644864,5.639744,67.90759087600001,0.4539437510000113,8.0.12,results/advisor/100k-read-heavy/100k-read-heavy-WACI.json
+100k,mixed,100000,10000,Q7 Q4 Q1 Q5,4,5.5296,4.644864,5.639744,37.670333917,0.45616529200000144,8.0.12,results/advisor/100k-mixed/100k-mixed-WACI.json
+100k,write-heavy,100000,10000,Q7 Q4 Q1,3,4.42368,3.813376,5.639744,16.556462625,0.346934540999996,8.0.12,results/advisor/100k-write-heavy/100k-write-heavy-WACI.json
+500k,read-heavy,500000,50000,Q7 Q5 Q4 Q1,4,23.9616,22.974464,28.197123,577.693605042,3.4558902089999037,8.0.12,results/advisor/500k-read-heavy/500k-read-heavy-WACI.json
+500k,mixed,500000,50000,Q7 Q4 Q5 Q1,4,23.9616,22.974464,28.197123,309.558945375,3.479102414999943,8.0.12,results/advisor/500k-mixed/500k-mixed-WACI.json
+500k,write-heavy,500000,50000,Q7 Q4 Q5 Q1,4,23.9616,22.974464,28.197123,131.89791883300006,3.549971624999955,8.0.12,results/advisor/500k-write-heavy/500k-write-heavy-WACI.json
+1000k,read-heavy,1000000,100000,Q7 Q5 Q4 Q1,4,46.57152,46.157824,56.392632,1170.162047751,7.07421379099992,8.0.12,results/advisor/1000k-read-heavy/1000k-read-heavy-WACI.json
+1000k,mixed,1000000,100000,Q7 Q4 Q5 Q1,4,46.57152,46.157824,56.392632,626.1473337919999,6.93284175000008,8.0.12,results/advisor/1000k-mixed/1000k-mixed-WACI.json
+1000k,write-heavy,1000000,100000,Q7 Q4 Q5 Q1,4,46.57152,46.157824,56.392632,264.51795979200006,6.905119083000045,8.0.12,results/advisor/1000k-write-heavy/1000k-write-heavy-WACI.json

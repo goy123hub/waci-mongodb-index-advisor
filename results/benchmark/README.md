@@ -1,11 +1,31 @@
-# Main comparison at 100,000 bookings
+# Main comparison across three sizes
 
-Member C ran the main comparison on 22 December 2026 on an Apple M2
+Member C ran the main comparison on 22–23 December 2026 on an Apple M2
 laptop with 16 GiB of memory, macOS 26.4.1, MongoDB 8.0.12, Python 3.9.6
-and PyMongo 4.18.3. The revised scope excludes 500,000 and 1,000,000
-bookings. It supports comparisons within the 100k dataset only.
+and PyMongo 4.18.3. The 135 main runs cover five methods, three sizes, three
+workloads and three repeats, with 540,000 timed operations in total.
+See the [print results](../../paper/waci/results/results.pdf) and the
+[100k](main-100k.csv), [500k](main-500k.csv) and [1M](main-1000k.csv) summaries.
+Each CSV has a corresponding JSON file with per-query statistics.
 
-## Findings
+## Larger datasets
+
+WACI selected the Q1, Q4, Q5 and Q7 indexes for every 500k and 1M mix.
+They used 22.97 and 46.16 MB respectively. The [advisor runs](../advisor/recommendations.csv)
+record actual and estimated sizes separately. Mindexer achieved the lowest
+mean read-heavy latency at 1M. AutoIndex had the lowest mean in the other
+eight size and workload combinations. Small gaps between means should be
+interpreted alongside the sample deviations.
+
+The 500k read-heavy batch resumed after the first three measured runs.
+The first fixed-only run averaged 142.65 ms compared with 77.78 and
+78.09 ms later. All runs are retained. The first Mindexer bookingDate
+index measurement was 4,096 bytes compared with 5,509,120 bytes in both
+later runs. Its reported storage mean includes this anomalous reading.
+The workload and software checks passed, but the timing and storage
+differences remain unexplained.
+
+## Findings at 100k
 
 Across the three workloads, WACI was faster than the permanent-index
 baseline and naive indexing. AutoIndex had the lowest mean latency in
@@ -47,7 +67,7 @@ latency. Extra storage excludes both permanent indexes and uses decimal MB.
 The advisor times in the input files were measured separately. The
 benchmark times exclude advice, setup, index builds and cleanup.
 
-## Run log
+## 100k run log
 
 The [runner](../../waci/README.md#final-main-experiments-at-100k) used
 Member B’s harness with raw output and the original data generator. WACI

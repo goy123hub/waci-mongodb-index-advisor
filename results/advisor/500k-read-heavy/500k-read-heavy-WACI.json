@@ -1,0 +1,65 @@
+{
+  "name": "WACI",
+  "indexes": [
+    [
+      [
+        "city",
+        1
+      ],
+      [
+        "roomType",
+        1
+      ],
+      [
+        "numGuests",
+        1
+      ],
+      [
+        "price",
+        1
+      ]
+    ],
+    [
+      [
+        "hotelNo",
+        1
+      ],
+      [
+        "status",
+        1
+      ],
+      [
+        "roomNo",
+        1
+      ]
+    ],
+    [
+      [
+        "city",
+        1
+      ],
+      [
+        "stars",
+        1
+      ],
+      [
+        "price",
+        1
+      ]
+    ],
+    [
+      [
+        "guestNo",
+        1
+      ],
+      [
+        "dateFrom",
+        -1
+      ]
+    ]
+  ],
+  "advisor_seconds": 577.693605042,
+  "training_seed": 2103,
+  "size": "500k",
+  "mix": "read-heavy"
+}

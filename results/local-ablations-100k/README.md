@@ -1,6 +1,6 @@
 # Local 100k timed ablations
 
-On 22 December 2026, the local run measured 36 ablations and nine separate full WACI controls using the Q1–Q8 harness. The group reserves final measurements for Member A's laptop. Keep this directory separate from the final study.
+On 22 December 2026, the local run measured 36 ablations and nine separate full WACI controls using the Q1–Q8 harness. The main study also ran on Member C’s laptop. Its WACI measurements are separate from these controls.
 
 Each cell gives the mean latency per operation in milliseconds and the sample standard deviation of three run means. Each run contains 4,000 timed operations after a discarded warm-up and a fresh data load. Timed seed 2102 fixes the workload within a mix. Training used 2103. Repeats measure timing variability on the same requests.
 
